@@ -3,6 +3,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const amount = document.getElementById("amount");
     const deleteForms = document.querySelectorAll(".delete-form");
     const form = document.getElementById("expenseForm");
+    const loginForm = document.getElementById("loginForm");
 
     if (expenseDate && !expenseDate.value) {
         expenseDate.value = new Date().toISOString().slice(0, 10);
@@ -30,6 +31,15 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!form.checkValidity()) {
                 event.preventDefault();
                 form.reportValidity();
+            }
+        });
+    }
+
+    if (loginForm) {
+        loginForm.addEventListener("submit", (event) => {
+            if (!loginForm.checkValidity()) {
+                event.preventDefault();
+                loginForm.reportValidity();
             }
         });
     }

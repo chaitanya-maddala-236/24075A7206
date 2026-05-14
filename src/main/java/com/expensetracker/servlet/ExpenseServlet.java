@@ -10,6 +10,7 @@ import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.sql.SQLException;
@@ -24,9 +25,14 @@ public class ExpenseServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        if (!ensureLoggedIn(request, response)) {
+            return;
+        }
+
         try {
             List<Expense> expenses = expenseDao.findAll();
             ExpenseSummary summary = expenseDao.getSummary();
+            populateUserDetails(request);
             request.setAttribute("expenses", expenses);
             request.setAttribute("summary", summary);
             forwardToPage(request, response);
@@ -37,6 +43,10 @@ public class ExpenseServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        if (!ensureLoggedIn(request, response)) {
+            return;
+        }
+
         String action = valueOrEmpty(request.getParameter("action")).toLowerCase();
         try {
             if ("delete".equals(action)) {
@@ -102,6 +112,24 @@ public class ExpenseServlet extends HttpServlet {
     private void forwardToPage(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         RequestDispatcher dispatcher = request.getRequestDispatcher("/WEB-INF/views/expenses.jsp");
         dispatcher.forward(request, response);
+    }
+
+    private boolean ensureLoggedIn(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        HttpSession session = request.getSession(false);
+        if (session == null || session.getAttribute("userEmail") == null) {
+            response.sendRedirect(request.getContextPath() + "/login");
+            return false;
+        }
+
+        return true;
+    }
+
+    private void populateUserDetails(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        if (session != null) {
+            request.setAttribute("userName", session.getAttribute("userName"));
+            request.setAttribute("userEmail", session.getAttribute("userEmail"));
+        }
     }
 
     private String valueOrEmpty(String value) {

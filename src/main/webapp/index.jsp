@@ -1,1 +1,1 @@
-<% response.sendRedirect(request.getContextPath() + "/expenses"); %>
+<% response.sendRedirect(request.getContextPath() + "/login"); %>

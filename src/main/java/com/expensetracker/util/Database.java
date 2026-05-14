@@ -12,13 +12,20 @@ import java.sql.Statement;
 public final class Database {
     private static final String DB_PATH_PROPERTY = "expense.db.path";
     private static final String DEFAULT_DB_NAME = "expenses.db";
-    private static final String INIT_SQL =
+    private static final String EXPENSES_TABLE_SQL =
             "CREATE TABLE IF NOT EXISTS expenses (" +
             " id INTEGER PRIMARY KEY AUTOINCREMENT," +
             " expense_date TEXT NOT NULL," +
             " category TEXT NOT NULL," +
             " description TEXT," +
             " amount NUMERIC NOT NULL," +
+            " created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP" +
+            ")";
+    private static final String USERS_TABLE_SQL =
+            "CREATE TABLE IF NOT EXISTS users (" +
+            " id INTEGER PRIMARY KEY AUTOINCREMENT," +
+            " name TEXT NOT NULL," +
+            " email TEXT NOT NULL UNIQUE," +
             " created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP" +
             ")";
 
@@ -56,7 +63,8 @@ public final class Database {
 
     private static void initialize(Connection connection) throws SQLException {
         try (Statement statement = connection.createStatement()) {
-            statement.execute(INIT_SQL);
+            statement.execute(EXPENSES_TABLE_SQL);
+            statement.execute(USERS_TABLE_SQL);
         }
     }
 }

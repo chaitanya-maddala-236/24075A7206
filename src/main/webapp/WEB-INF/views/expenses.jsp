@@ -10,6 +10,8 @@
     ExpenseSummary summary = (ExpenseSummary) request.getAttribute("summary");
     String message = request.getParameter("message");
     String today = LocalDate.now().toString();
+    String userName = (String) request.getAttribute("userName");
+    String userEmail = (String) request.getAttribute("userEmail");
     BigDecimal totalAmount = summary != null && summary.getTotalAmount() != null ? summary.getTotalAmount() : BigDecimal.ZERO;
     long transactionCount = summary != null ? summary.getTransactionCount() : 0L;
 %>
@@ -28,6 +30,9 @@
             <p class="eyebrow">Personal finance</p>
             <h1>Expense Tracker</h1>
             <p class="lead">Track spending, keep receipts organized, and review your totals in one simple Tomcat app.</p>
+            <% if (userName != null && !userName.isBlank()) { %>
+            <p class="user-line">Signed in as <strong><%= HtmlUtils.escape(userName) %></strong><% if (userEmail != null && !userEmail.isBlank()) { %> (<%= HtmlUtils.escape(userEmail) %>)<% } %></p>
+            <% } %>
         </div>
         <div class="hero-card">
             <span>Total spent</span>
